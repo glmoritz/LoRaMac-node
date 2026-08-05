@@ -35,4 +35,16 @@
 project(loramac-node)
 cmake_minimum_required(VERSION 3.6)
 
+# GCC 14 promoted five C99 diagnostics that had always been warnings to errors
+# by default (implicit-function-declaration, implicit-int, int-conversion,
+# incompatible-pointer-types, return-mismatch). -fpermissive downgrades all
+# five back to warnings, keeping the GCC <= 13 behaviour. Needed to build on
+# Ubuntu 24.04 and later; it affects 10 files across src/apps, src/boards,
+# src/mac and src/radio, which is why it applies to the whole project and not
+# just to the labscim target. Same adjustment in lora_gateway and
+# packet_forwarder.
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 14)
+    add_compile_options($<$<COMPILE_LANGUAGE:C>:-fpermissive>)
+endif()
+
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/src)
